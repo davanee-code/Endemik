@@ -1,0 +1,97 @@
+services:
+  api:
+    container_name: api
+    build: .
+    restart: always
+    ports:
+      - "${PORT_API}:${PORT_API}"
+    volumes:
+      - .:/app
+    depends_on:
+      - mongodb
+    environment:
+      - NODE_ENV=development
+      - CHOKIDAR_USEPOLLING=true
+      - WATCHPACK_POLLING=true
+    env_file:
+      - .env
+    networks:
+      - database-net
+    #   - traefik-public
+
+  portainer:
+    image: portainer/portainer-ce:latest
+    container_name: portainer
+    restart: always
+    ports:
+      - "${PORT_PORTAINER}:9000"
+    volumes:
+      #   - /etc/localtime:/etc/localtime:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - portainer:/data
+    networks:
+      #   - traefik-public
+      - database-net
+
+  mongodb:
+    image: mongo
+    container_name: mongodb
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=${DB_USERNAME}
+      - MONGO_INITDB_ROOT_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - mongo-db:/data/db
+    networks:
+      - database-net
+    restart: always
+    command: mongod --quiet --logpath /dev/null
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh mongodb://${DB_USERNAME}:${DB_PASSWORD}@localhost:${DB_PORT}/?authSource=${DB_NAME} --quiet
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  mongo_seed:
+    container_name: mongo_seed
+    image: mongo
+    volumes:
+      - ./migrations:/migrations
+    networks:
+      - database-net
+    depends_on:
+      - mongodb
+    environment:
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_NAME=${DB_NAME}
+    profiles:
+      - donotstart
+    command: sh /migrations/migrations.sh
+
+  mongoadmin:
+    container_name: mongoadmin
+    image: mongo-express
+    restart: always
+    ports:
+      - "${PORT_MONGOADMIN}:8081"
+    environment:
+      - ME_CONFIG_MONGODB_SERVER=mongodb
+      - ME_CONFIG_MONGODB_ENABLE_ADMIN=true
+      - ME_CONFIG_MONGODB_ADMINUSERNAME=${DB_USERNAME}
+      - ME_CONFIG_MONGODB_ADMINPASSWORD=${DB_PASSWORD}
+      - ME_CONFIG_BASICAUTH_USERNAME=${DB_USERNAME}
+      - ME_CONFIG_BASICAUTH_PASSWORD=${DB_PASSWORD}
+    depends_on:
+      - mongodb
+    networks:
+      - database-net
+    #   - traefik-public
+
+volumes:
+  portainer:
+  mongo-db:
+
+networks:
+  database-net:
+  # traefik-public:
+  #     external: true

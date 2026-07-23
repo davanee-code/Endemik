@@ -1,0 +1,10 @@
+export { Dashbord } from './dashbord/dashbord';
+export { holidaysManagement } from './holidaysManagement/holidaysManagement';
+export { TabsHolidaysManagement } from './holidaysManagement/TabsHolidaysManagement';
+export { Login } from './login/login';
+export { ProfileScreen } from './profil/profil';
+export { EmployeesManagement } from './employeesManagement/employeesManagement';
+export { DrawerContent } from './DrawerContent';
+export { ServicesManagement } from './servicesManagement/servicesManagement';
+export { TabsHolidaysContent } from './holidaysRequest/TabsHolidaysContent';
+export { SettingsScreen } from './settings/settings';

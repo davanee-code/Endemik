@@ -1,0 +1,31 @@
+{
+	"name": "EndemikAPI",
+	"version": "1.0.0",
+	"description": "",
+	"main": "index.js",
+	"scripts": {
+		"test": "echo \"Error: no test specified\" && exit 1",
+		"start": "nodemon index.js",
+		"merge-dev-duygu": "git checkout duygu && git checkout dev && git pull && git checkout duygu && git merge dev"
+	},
+	"keywords": [],
+	"author": "",
+	"license": "ISC",
+	"dependencies": {
+		"bcrypt": "^6.0.0",
+		"cross-env": "^7.0.3",
+		"dotenv": "^16.5.0",
+		"ejs": "^3.1.10",
+		"express": "^5.0.1",
+		"express-session": "^1.18.1",
+		"jsonwebtoken": "^9.0.2",
+		"mongoose": "^8.16.0",
+		"multer": "^2.0.1",
+		"nodemailer": "^7.0.3",
+		"nodemailer-express-handlebars": "^7.0.0",
+		"nodemon": "^3.1.10",
+		"npm-run-all": "^4.1.5",
+		"slugify": "^1.6.6",
+		"validator": "^13.15.15"
+	}
+}
