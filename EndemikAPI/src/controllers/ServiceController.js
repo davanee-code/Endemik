@@ -1,21 +1,20 @@
-const ServiceSchema = require('../models/Service');
-const EmployeeSchema = require('../models/Employee');
+const ServiceSchema = require("../models/Service");
+const EmployeeSchema = require("../models/Employee");
 
 var ServiceController = {
 	async addService(req, res) {
 		try {
-			if (!checkKeys(req.body, ['name', 'site', 'id_manager'])) {
-				throw { err: 'Invalid keys', code: '36' };
+			if (!checkKeys(req.body, ["name", "site", "id_manager"])) {
+				throw { err: "Invalid keys", code: "36" };
 			}
 
 			if (req.body.name) req.body.name = req.body.name.toLowerCase();
 
 			employee = await EmployeeSchema.findById(req.body.id_manager);
-			if (!employee) throw { err: 'Invalid manager id', code: '37' };
+			if (!employee) throw { err: "Invalid manager id", code: "37" };
 
 			serviceTestName = await ServiceSchema.findOne({ name: req.body.name });
-			if (serviceTestName)
-				throw { err: `This service name is already use`, code: '38' };
+			if (serviceTestName) throw { err: `This service name is already use`, code: "38" };
 
 			serviceTest = await ServiceSchema.findOne({
 				id_manager: req.body.id_manager,
@@ -23,7 +22,7 @@ var ServiceController = {
 			if (serviceTest)
 				throw {
 					err: `this employee is already a manager of the service ${serviceTest.name}`,
-					code: '39',
+					code: "39",
 				};
 
 			const service = new ServiceSchema(req.body);
@@ -37,7 +36,7 @@ var ServiceController = {
 		} catch (err) {
 			console.log(err);
 			res.status(400).send({
-				message: 'Error when adding a service',
+				message: "Error when adding a service",
 				error: err.err,
 				code: err.code,
 			});
@@ -49,19 +48,19 @@ var ServiceController = {
 		let services;
 		try {
 			if (populate) {
-				services = await ServiceSchema.find(req.body).populate('id_manager');
+				services = await ServiceSchema.find(req.body).populate("id_manager");
 			} else {
 				services = await ServiceSchema.find(req.body);
 			}
 
 			if (!services) {
-				throw { err: `services not found`, code: '40' };
+				throw { err: `services not found`, code: "40" };
 			}
 
 			res.send(services);
 		} catch (err) {
 			res.status(400).send({
-				message: 'Error when geting all services',
+				message: "Error when geting all services",
 				error: err.err,
 				code: err.code,
 			});
@@ -76,7 +75,7 @@ var ServiceController = {
 			});
 		} catch (err) {
 			res.status(400).send({
-				message: 'Error when deleting all services',
+				message: "Error when deleting all services",
 				error: err,
 			});
 		}
@@ -85,8 +84,8 @@ var ServiceController = {
 	async updateService(req, res) {
 		const id = req.params.id;
 		try {
-			if (!checkKeys(req.body, ['name', 'site', 'id_manager'])) {
-				throw { err: 'Invalid keys', code: '41' };
+			if (!checkKeys(req.body, ["name", "site", "id_manager"])) {
+				throw { err: "Invalid keys", code: "41" };
 			}
 
 			if (req.body.name) {
@@ -95,17 +94,17 @@ var ServiceController = {
 
 			service = await ServiceSchema.findById(id);
 			if (!service) {
-				throw { err: 'Invalid service id', code: '42' };
+				throw { err: "Invalid service id", code: "42" };
 			}
 
 			employee = await EmployeeSchema.findById(req.body.id_manager);
 			if (!employee) {
-				throw { err: 'Invalid manager id', code: '43' };
+				throw { err: "Invalid manager id", code: "43" };
 			}
 
 			serviceTestName = await ServiceSchema.findOne({ name: req.body.name });
 			if (serviceTestName && serviceTestName.name != service.name) {
-				throw { err: `This service name is already use`, code: '44' };
+				throw { err: `This service name is already use`, code: "44" };
 			}
 
 			serviceTest = await ServiceSchema.findOne({
@@ -113,12 +112,11 @@ var ServiceController = {
 			});
 			if (
 				serviceTest &&
-				JSON.stringify(serviceTest.id_manager) !=
-					JSON.stringify(service.id_manager)
+				JSON.stringify(serviceTest.id_manager) != JSON.stringify(service.id_manager)
 			) {
 				throw {
 					err: `this employee is already a manager of the service ${serviceTest.name}`,
-					code: '45',
+					code: "45",
 				};
 			}
 
@@ -139,7 +137,7 @@ var ServiceController = {
 			});
 		} catch (err) {
 			res.status(400).send({
-				message: 'Error when updating a service',
+				message: "Error when updating a service",
 				error: err.err,
 				code: err.code,
 			});
@@ -152,19 +150,19 @@ var ServiceController = {
 		let service;
 		try {
 			if (populate) {
-				service = await ServiceSchema.findById(id).populate('id_manager');
+				service = await ServiceSchema.findById(id).populate("id_manager");
 			} else {
 				service = await ServiceSchema.findById(id);
 			}
 
 			if (!service) {
-				throw { err: 'Invalid service id', code: '46' };
+				throw { err: "Invalid service id", code: "46" };
 			}
 
 			res.send(service);
 		} catch (err) {
 			res.status(400).send({
-				message: 'Error when geting a service by id',
+				message: "Error when geting a service by id",
 				error: err.err,
 				code: err.code,
 			});
@@ -176,13 +174,10 @@ var ServiceController = {
 		try {
 			service = await ServiceSchema.findById(id);
 			if (!service) {
-				throw { err: 'Invalid service id', code: '47' };
+				throw { err: "Invalid service id", code: "47" };
 			}
-			if (
-				service.name.toLowerCase() == 'rh' ||
-				service.name.toLowerCase() == 'direction'
-			) {
-				throw { err: 'Cannot delete this service', code: '48' };
+			if (service.name.toLowerCase() == "rh" || service.name.toLowerCase() == "direction") {
+				throw { err: "Cannot delete this service", code: "48" };
 			}
 
 			employee = await EmployeeSchema.find({ id_service: id });
@@ -190,8 +185,8 @@ var ServiceController = {
 				employee.map((e) => {
 					if (JSON.stringify(e._id) != JSON.stringify(service.id_manager)) {
 						throw {
-							err: 'Cannot delete the service while employee is linked',
-							code: '49',
+							err: "Cannot delete the service while employee is linked",
+							code: "49",
 						};
 					}
 				});
@@ -203,7 +198,7 @@ var ServiceController = {
 			});
 		} catch (err) {
 			res.status(400).send({
-				message: 'Error when deleting a service',
+				message: "Error when deleting a service",
 				error: err.err,
 				code: err.code,
 			});

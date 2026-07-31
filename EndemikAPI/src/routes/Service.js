@@ -7,18 +7,18 @@ const hasAccessRole = require("../middlewares/hasAccessRole");
 router
 	.route("/services")
 	.post(
-		// isLoggedIn,
-		// hasAccessRole(["direction", "admin", "DEV"]),
+		isLoggedIn,
+		hasAccessRole(["Direction", "DSI", "Développeur"]),
 		ServiceController.addService
 	)
 	.get(
 		isLoggedIn,
-		hasAccessRole(["direction", "DEV"]),
+		hasAccessRole(["Direction", "DSI", "Développeur"]),
 		ServiceController.getAllServices
 	)
 	.delete(
 		isLoggedIn,
-		hasAccessRole(["direction", "admin", "DEV"]),
+		hasAccessRole(["Direction", "DSI", "Développeur"]),
 		ServiceController.deleteAllServices
 	);
 
@@ -26,17 +26,17 @@ router
 	.route("/services/:id")
 	.put(
 		isLoggedIn,
-		hasAccessRole(["direction", "admin", "DEV"]),
+		hasAccessRole(["Direction", "DSI", "Développeur"]),
 		ServiceController.updateService
 	)
 	.get(
 		isLoggedIn,
-		hasAccessRole(["direction", "admin", "direction", "rh", "employee", "DEV"]),
+		hasAccessRole(["DSI", "Direction", "RH", "Employée", "Développeur"]),
 		ServiceController.getServiceByID
 	)
 	.delete(
 		isLoggedIn,
-		hasAccessRole(["direction", "admin", "DEV"]),
+		hasAccessRole(["Direction", "DSI", "Développeur"]),
 		ServiceController.deleteService
 	);
 

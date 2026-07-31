@@ -1,55 +1,52 @@
-const HolidaySchema = require('../models/Holiday');
-const EmployeeSchema = require('../models/Employee');
-const NotificationController = require('../controllers/NotificationController');
+const HolidaySchema = require("../models/Holiday");
+const EmployeeSchema = require("../models/Employee");
+const NotificationController = require("../controllers/NotificationController");
 
 var HolidayController = {
 	async addHoliday(req, res) {
 		try {
 			if (
 				!checkKeys(req.body, [
-					'note',
-					'starting_date',
-					'ending_date',
-					'type',
-					'id_requester_employee',
+					"note",
+					"starting_date",
+					"ending_date",
+					"type",
+					"id_requester_employee",
 				])
 			) {
-				console.log('keys is missing');
-				throw { err: 'Invalid keys', code: '19' };
+				console.log("keys is missing");
+				throw { err: "Invalid keys", code: "19" };
 			}
-			let employee = await EmployeeSchema.findById(
-				req.body.id_requester_employee,
-			);
+			let employee = await EmployeeSchema.findById(req.body.id_requester_employee);
 
 			if (!employee) {
-				throw { err: 'Invalid employee id', code: '20' };
+				throw { err: "Invalid employee id", code: "20" };
 			}
 			diff = dayDiff(req.body.starting_date, req.body.ending_date);
 			if (diff >= 0) {
-				if (req.body.type == 'rtt') {
+				if (req.body.type == "rtt") {
 					if (employee.holiday_balance.rtt - diff < 0) {
 						throw {
-							err: 'The employee does not have enough holidays',
-							code: '21',
+							err: "The employee does not have enough holidays",
+							code: "21",
 						};
 					} else {
 						employee.holiday_balance.rtt = employee.holiday_balance.rtt - diff;
 					}
 				}
-				if (req.body.type == 'congés payés') {
+				if (req.body.type == "congés payés") {
 					if (employee.holiday_balance.congesPayes - diff < 0) {
 						throw {
-							err: 'The employee does not have enough holidays',
-							code: '22',
+							err: "The employee does not have enough holidays",
+							code: "22",
 						};
 					} else {
-						employee.holiday_balance.congesPayes =
-							employee.holiday_balance.congesPayes - diff;
+						employee.holiday_balance.congesPayes = employee.holiday_balance.congesPayes - diff;
 					}
 				}
 				employee.save();
 			} else {
-				throw { err: 'invalid date', code: '23' };
+				throw { err: "invalid date", code: "23" };
 			}
 
 			const holiday = new HolidaySchema(req.body);
@@ -59,7 +56,7 @@ var HolidayController = {
 		} catch (err) {
 			console.log(err);
 			res.status(400).send({
-				message: 'Error when adding a holiday',
+				message: "Error when adding a holiday",
 				error: err.err,
 				code: err.code,
 			});
@@ -72,19 +69,17 @@ var HolidayController = {
 		let holiday;
 		try {
 			if (populate) {
-				holiday = await HolidaySchema.findById(id).populate(
-					'id_requester_employee',
-				);
+				holiday = await HolidaySchema.findById(id).populate("id_requester_employee");
 			} else {
 				holiday = await HolidaySchema.findById(id);
 			}
 
-			if (!holiday) throw { err: 'Invalid holiday id', code: '24' };
+			if (!holiday) throw { err: "Invalid holiday id", code: "24" };
 
 			res.send(holiday);
 		} catch (err) {
 			res.status(400).send({
-				message: 'Error when geting a holiday by id',
+				message: "Error when geting a holiday by id",
 				error: err.err,
 				code: err.code,
 			});
@@ -95,13 +90,13 @@ var HolidayController = {
 		const id = req.params.id;
 		try {
 			employee = await EmployeeSchema.findById(id);
-			if (!employee) throw { err: 'Invalid employee id', code: '25' };
+			if (!employee) throw { err: "Invalid employee id", code: "25" };
 
 			holidays = await HolidaySchema.find({ id_requester_employee: id });
 			res.send(holidays);
 		} catch (err) {
 			res.status(400).send({
-				message: 'Error when geting a holiday by id',
+				message: "Error when geting a holiday by id",
 				error: err.err,
 				code: err.code,
 			});
@@ -113,19 +108,17 @@ var HolidayController = {
 		let holidays;
 		try {
 			if (populate) {
-				holidays = await HolidaySchema.find(req.body).populate(
-					'id_requester_employee',
-				);
+				holidays = await HolidaySchema.find(req.body).populate("id_requester_employee");
 			} else {
 				holidays = await HolidaySchema.find(req.body);
 			}
 
-			if (!holidays) throw { err: `holidays not found`, code: '26' };
+			if (!holidays) throw { err: `holidays not found`, code: "26" };
 
 			res.send(holidays);
 		} catch (err) {
 			res.status(400).send({
-				message: 'Error when geting all holiday',
+				message: "Error when geting all holiday",
 				error: err.err,
 				code: err.code,
 			});
@@ -138,25 +131,22 @@ var HolidayController = {
 		let holidays;
 		try {
 			if (populate) {
-				holidays = await HolidaySchema.find(req.body).populate(
-					'id_requester_employee',
-				);
+				holidays = await HolidaySchema.find(req.body).populate("id_requester_employee");
 			} else {
 				holidays = await HolidaySchema.find(req.body);
 			}
 
 			let holidaysService = [];
 			holidays.forEach((holiday) => {
-				if (holiday.id_requester_employee.id_service == idService)
-					holidaysService.push(holiday);
+				if (holiday.id_requester_employee.id_service == idService) holidaysService.push(holiday);
 			});
 
-			if (!holidays) throw { err: `holidays not found`, code: '27' };
+			if (!holidays) throw { err: `holidays not found`, code: "27" };
 
 			res.send(holidaysService);
 		} catch (err) {
 			res.status(400).send({
-				message: 'Error when geting holiday by service',
+				message: "Error when geting holiday by service",
 				error: err.err,
 				code: err.code,
 			});
@@ -167,17 +157,14 @@ var HolidayController = {
 		const id = req.params.id;
 		try {
 			holiday = await HolidaySchema.findById(id);
-			if (!holiday) throw { err: 'Invalid holiday id', code: '28' };
+			if (!holiday) throw { err: "Invalid holiday id", code: "28" };
 
 			diff = dayDiff(holiday.starting_date, holiday.ending_date);
-			let employee = await EmployeeSchema.findById(
-				holiday.id_requester_employee,
-			);
-			if (holiday.type == 'rtt')
-				employee.holiday_balance.rtt =
-					parseInt(employee.holiday_balance.rtt) + parseInt(diff);
+			let employee = await EmployeeSchema.findById(holiday.id_requester_employee);
+			if (holiday.type == "rtt")
+				employee.holiday_balance.rtt = parseInt(employee.holiday_balance.rtt) + parseInt(diff);
 
-			if (holiday.type == 'congés payés')
+			if (holiday.type == "congés payés")
 				employee.holiday_balance.congesPayes =
 					parseInt(employee.holiday_balance.congesPayes) + parseInt(diff);
 
@@ -188,7 +175,7 @@ var HolidayController = {
 			});
 		} catch (err) {
 			res.status(400).send({
-				message: 'Error when deleting a holiday',
+				message: "Error when deleting a holiday",
 				error: err.err,
 				code: err.code,
 			});
@@ -203,7 +190,7 @@ var HolidayController = {
 			});
 		} catch (error) {
 			res.status(400).send({
-				message: 'Error when deleting all holiday',
+				message: "Error when deleting all holiday",
 				error: err,
 			});
 		}
@@ -214,45 +201,39 @@ var HolidayController = {
 		try {
 			if (
 				!checkKeys(req.body, [
-					'validation_date',
-					'note',
-					'starting_date',
-					'ending_date',
-					'current_date',
-					'type',
+					"validation_date",
+					"note",
+					"starting_date",
+					"ending_date",
+					"current_date",
+					"type",
 				])
 			)
-				throw { err: 'Invalid keys', code: '29' };
+				throw { err: "Invalid keys", code: "29" };
 
-			employeeExist = await EmployeeSchema.findById(
-				req.body.id_requester_employee,
-			);
+			employeeExist = await EmployeeSchema.findById(req.body.id_requester_employee);
 			if (!employeeExist && req.body.id_requester_employee)
-				throw { err: 'Invalid employee id', code: '30' };
+				throw { err: "Invalid employee id", code: "30" };
 
 			holiday = await HolidaySchema.findById(id);
-			if (!holiday) throw { err: 'Invalid holiday id', code: '31' };
+			if (!holiday) throw { err: "Invalid holiday id", code: "31" };
 
 			//rend les jours de congés
 			diff = dayDiff(holiday.starting_date, holiday.ending_date);
-			let employee = await EmployeeSchema.findById(
-				holiday.id_requester_employee,
-			);
-			if (holiday.type == 'rtt')
-				employee.holiday_balance.rtt =
-					parseInt(employee.holiday_balance.rtt) + parseInt(diff);
+			let employee = await EmployeeSchema.findById(holiday.id_requester_employee);
+			if (holiday.type == "rtt")
+				employee.holiday_balance.rtt = parseInt(employee.holiday_balance.rtt) + parseInt(diff);
 
-			if (holiday.type == 'congés payés')
+			if (holiday.type == "congés payés")
 				employee.holiday_balance.congesPayes =
 					parseInt(employee.holiday_balance.congesPayes) + parseInt(diff);
 
 			//retire les jours de congés par rapport a la request
 			newdiff = dayDiff(req.body.starting_date, req.body.ending_date);
-			if (req.body.type == 'rtt')
-				employee.holiday_balance.rtt =
-					parseInt(employee.holiday_balance.rtt) - parseInt(newdiff);
+			if (req.body.type == "rtt")
+				employee.holiday_balance.rtt = parseInt(employee.holiday_balance.rtt) - parseInt(newdiff);
 
-			if (req.body.type == 'congés payés')
+			if (req.body.type == "congés payés")
 				employee.holiday_balance.congesPayes =
 					parseInt(employee.holiday_balance.congesPayes) - parseInt(newdiff);
 
@@ -266,7 +247,7 @@ var HolidayController = {
 			});
 		} catch (err) {
 			res.status(400).send({
-				message: 'Error when updating a holiday',
+				message: "Error when updating a holiday",
 				error: err.err,
 				code: err.code,
 			});
@@ -277,11 +258,10 @@ var HolidayController = {
 		const id = req.params.id;
 		const status = req.params.status;
 		try {
-			if (!checkKeys({ status }, ['status']))
-				throw { err: 'Invalid keys', code: '32' };
+			if (!checkKeys({ status }, ["status"])) throw { err: "Invalid keys", code: "32" };
 
 			holiday = await HolidaySchema.findById(id);
-			if (!holiday) throw { err: 'Invalid holiday id', code: '33' };
+			if (!holiday) throw { err: "Invalid holiday id", code: "33" };
 
 			statusHolidayCache = holiday.status;
 			holiday.status = status;
@@ -292,12 +272,11 @@ var HolidayController = {
 			if (statusHolidayCache != status) {
 				NotificationController.HolidayRequestStatusUpdateToEmployee(id);
 				NotificationController.HolidayRequestStatusUpdateToManager(id);
-				if (status == 'prévalidée')
-					NotificationController.NewHolidayRequestToRh(id);
+				if (status == "prévalidée") NotificationController.NewHolidayRequestToRh(id);
 			}
 		} catch (err) {
 			res.status(400).send({
-				message: 'Error when updating a holiday',
+				message: "Error when updating a holiday",
 				error: err.err,
 				code: err.code,
 			});

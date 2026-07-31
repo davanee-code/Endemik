@@ -1,38 +1,146 @@
 [
-  {
-    "_id": {
-      "$oid": "606af52ae9725b34f4d5f198"
-    },
-    "active": true,
-    "title": "autres",
-    "firstName": "admin",
-    "lastName": "admin",
-    "date_birth": {
-      "$date": "2000-02-16T00:00:00Z"
-    },
-    "social_security_number": "0000000000000",
-    "mail": "admin@admin.fr",
-    "tel_nb": "0000000000",
-    "postal_code": "00000",
-    "street_nb": "00",
-    "street": "admin",
-    "city": "admin",
-    "arrival_date": {
-      "$date": "2000-02-16T00:00:00Z"
-    },
-    "children_nb": 0,
-    "id_service": {
-      "$oid": "604fa5b32415f0519465c99b"
-    },
-    "id_role": {
-      "$oid": "603ea811b4a9d056a48fccd7"
-    },
-    "password": "$2b$10$M4dPKh78o3jH4H6Toty6eeIwyWYWDtQs5BsSclG.KSTSJHD2BlPLW",
-    "__v": 0,
-    "holiday_balance": {
-      "rtt": 10000,
-      "congesPayes": 10000
-    },
-    "isManager": true
-  }
+	{
+		"_id": {
+			"$oid": "606af52ae9725b34f4d5f198"
+		},
+		"active": true,
+		"title": "autres",
+		"firstName": "Administrateur",
+		"lastName": "Administrateur",
+		"date_birth": {
+			"$date": "2000-02-16T00:00:00Z"
+		},
+		"social_security_number": "1907520465765",
+		"mail": "admin@endemik.fr",
+		"tel_nb": "0724568906",
+		"postal_code": "75001",
+		"street_nb": "9",
+		"street": "rue du Louvre",
+		"city": "Paris",
+		"arrival_date": {
+			"$date": "2000-02-16T00:00:00Z"
+		},
+		"children_nb": 0,
+		"id_service": {
+			"$oid": "604fa5b32415f0519465c99b"
+		},
+		"id_role": {
+			"$oid": "603ea81cb4a9d056a48fccd8"
+		},
+		"password": "$2b$10$boe5q/hQclc/KmZImemjAOXIG0evg8Z7fjCIlOK7nA.UnICv2qPPe",
+		"__v": 0,
+		"holiday_balance": {
+			"rtt": 32,
+			"congesPayes": 25
+		},
+		"isManager": true
+	},
+	{
+		"_id": {
+			"$oid": "606af52ae9725b34f4d5f199"
+		},
+		"active": true,
+		"title": "Madame",
+		"firstName": "Duygu",
+		"lastName": "SÖnMEZ",
+		"date_birth": {
+			"$date": "1998-08-30T00:00:00Z"
+		},
+		"social_security_number": "2980851795249",
+		"mail": "duygu.sonmez@hotmail.fr",
+		"tel_nb": "0619700531",
+		"postal_code": "51100",
+		"street_nb": "42",
+		"street": "rue du Mont d'Arène",
+		"city": "Reims",
+		"arrival_date": {
+			"$date": "2000-02-16T00:00:00Z"
+		},
+		"children_nb": 0,
+		"id_service": {
+			"$oid": "604fa5b32415f0519465c92b"
+		},
+		"id_role": {
+			"$oid": "60381739c7e71a89252b8844"
+		},
+		"password": "$2b$10$EF17r4y51G2cZESy3K2yReNY13THYzUTFYGdGWs9VafgImlB10KaK",
+		"__v": 0,
+		"holiday_balance": {
+			"rtt": 12,
+			"congesPayes": 20
+		},
+		"isManager": true
+	},
+	{
+		"_id": {
+			"$oid": "606af52ae9725b34f4d5f196"
+		},
+		"active": true,
+		"title": "Monsieur",
+		"firstName": "Mathieu",
+		"lastName": "GILBERT",
+		"date_birth": {
+			"$date": "1998-03-03T00:00:00Z"
+		},
+		"social_security_number": "1980351795249",
+		"mail": "mathieu.gilbert@endemik.fr",
+		"tel_nb": "0603271234",
+		"postal_code": "51100",
+		"street_nb": "12",
+		"street": "Rue du Chemin Vert",
+		"city": "Reims",
+		"arrival_date": {
+			"$date": "2004-11-18T00:00:00Z"
+		},
+		"children_nb": 0,
+		"id_service": {
+			"$oid": "604fa5b32415f0519465c92b"
+		},
+		"id_role": {
+			"$oid": "603ea811b4a9d056a48fccd7"
+		},
+		"password": "$2b$10$$2b$10$boe5q/hQclc/KmZImemjAOXIG0evg8Z7fjCIlOK7nA.UnICv2qPPe",
+		"__v": 0,
+		"holiday_balance": {
+			"rtt": 6,
+			"congesPayes": 24
+		},
+		"isManager": false
+	},
+	{
+		"_id": {
+			"$oid": "606af52ae9725b34f4d5f197"
+		},
+		"active": true,
+		"title": "Autres",
+		"firstName": "Mathilde",
+		"lastName": "Schneider",
+		"date_birth": {
+			"$date": "2000-11-21T00:00:00Z"
+		},
+		"social_security_number": "2001151795249",
+		"mail": "mathilde.schneider@endemik.fr",
+		"tel_nb": "0759426587",
+		"postal_code": "51100",
+		"street_nb": "5",
+		"street": "Rue des Moulins",
+		"city": "Reims",
+		"arrival_date": {
+			"$date": "2024-12-01T00:00:00Z"
+		},
+		"children_nb": 0,
+		"id_service": {
+			"$oid": "604fa5ac2415f0519465c99a"
+		},
+		"id_role": {
+			"$oid": "603ea826b4a9d056a48fccd9"
+		},
+		"password": "$2b$10$boe5q/hQclc/KmZImemjAOXIG0evg8Z7fjCIlOK7nA.UnICv2qPPe",
+		"__v": 0,
+		"holiday_balance": {
+			"rtt": 6,
+			"congesPayes": 24
+		},
+		"isManager": true
+	}
 ]

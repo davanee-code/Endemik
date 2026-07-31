@@ -10,7 +10,7 @@ router
 	.route("/employees/roles")
 	.get(
 		isLoggedIn,
-		hasAccessRole(["admin", "direction", "DEV", "rh"]),
+		hasAccessRole(["DSI", "Direction", "Dévelopeur", "RH"]),
 		EmployeeController.getAllRoles
 	);
 
@@ -18,36 +18,34 @@ router
 	.route("/employees")
 	.post(
 		isLoggedIn,
-		hasAccessRole(["admin", "direction", "DEV", "rh"]),
+		hasAccessRole(["DSI", "Direction", "Dévelopeur", "RH"]),
 		UploadPicture.single("photo"),
 		EmployeeController.addEmployee
 	)
 	.get(
-		// isLoggedIn,
-		// hasAccessRole(["admin", "direction", "rh", "DEV"]),
+		isLoggedIn,
+		hasAccessRole(["DSI", "Direction", "RH", "Dévelopeur"]),
 		EmployeeController.getAllEmployees
 	);
 
-router
-	.route("/employees/updatePassword/:mail")
-	.get(EmployeeController.updatePassword);
+router.route("/employees/updatePassword/:mail").get(EmployeeController.updatePassword);
 
 router
 	.route("/employees/:id")
 	.put(
 		isLoggedIn,
-		hasAccessRole(["admin", "direction", "DEV", "rh"]),
+		hasAccessRole(["DSI", "Direction", "Dévelopeur", "RH"]),
 		UploadPicture.single("photo"),
 		EmployeeController.updateEmployee
 	)
 	.delete(
 		isLoggedIn,
-		hasAccessRole(["admin", "direction", "DEV", "rh"]),
+		hasAccessRole(["DSI", "Direction", "Dévelopeur", "RH"]),
 		EmployeeController.deleteEmployee
 	)
 	.get(
 		isLoggedIn,
-		hasAccessRole(["admin", "direction", "rh", "employee", "DEV"]),
+		hasAccessRole(["DSI", "Direction", "RH", "Employée", "Dévelopeur"]),
 		EmployeeController.getEmployeeById
 	);
 

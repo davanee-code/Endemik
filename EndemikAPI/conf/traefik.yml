@@ -21,7 +21,6 @@ entryPoints:
     http:
       tls:
         certResolver: "default"
-  
 
 certificatesResolvers:
   letsencrypt:

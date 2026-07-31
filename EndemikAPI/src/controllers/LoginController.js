@@ -1,7 +1,7 @@
-const bcrypt = require('bcrypt');
-const EmployeeSchema = require('../models/Employee');
-const jwt = require('jsonwebtoken');
-const { ForgotPassword } = require('./NotificationController');
+const bcrypt = require("bcrypt");
+const EmployeeSchema = require("../models/Employee");
+const jwt = require("jsonwebtoken");
+const { ForgotPassword } = require("./NotificationController");
 
 var LoginController = {
 	async auth(req, res) {
@@ -23,7 +23,7 @@ var LoginController = {
 					_id: employee._id,
 				},
 				process.env.SECRET_JWT,
-				{ expiresIn: 60 * 60 },
+				{ expiresIn: 60 * 60 }
 			);
 
 			res.send({
@@ -31,30 +31,29 @@ var LoginController = {
 			});
 		} catch (err) {
 			res.status(401).send({
-				message: 'error when connection',
-				error: 'Incorrect email or password',
-				code: '34',
+				message: "error when connection",
+				error: "Incorrect email or password",
+				code: "34",
 			});
 		}
 	},
 
 	async register(req, res) {
 		try {
-			const { firstName, lastName, mail, password, date_birth, arrival_date } =
-				req.body;
+			const { firstName, lastName, mail, password, date_birth, arrival_date } = req.body;
 
 			if (!firstName || !lastName || !mail || !password) {
 				return res.status(400).send({
-					message: 'Missing required fields',
-					code: '36',
+					message: "Missing required fields",
+					code: "36",
 				});
 			}
 
 			const existingUser = await EmployeeSchema.findOne({ mail });
 			if (existingUser) {
 				return res.status(409).send({
-					message: 'Email already registered',
-					code: '37',
+					message: "Email already registered",
+					code: "37",
 				});
 			}
 
@@ -69,7 +68,7 @@ var LoginController = {
 			await newEmployee.save();
 
 			res.status(201).send({
-				message: 'Registration successful',
+				message: "Registration successful",
 				user: {
 					id: newEmployee._id,
 					mail: newEmployee.mail,
@@ -78,8 +77,8 @@ var LoginController = {
 		} catch (err) {
 			console.error(err);
 			res.status(500).send({
-				message: 'Server error during registration',
-				code: '38',
+				message: "Server error during registration",
+				code: "38",
 			});
 		}
 	},
@@ -88,15 +87,15 @@ var LoginController = {
 		var id = req.body.id;
 		try {
 			const token = req.body.token;
-			token = '';
+			token = "";
 			res.send({
 				token: token,
 			});
 		} catch (error) {
 			res.status(401).send({
-				message: 'error when disconnection',
+				message: "error when disconnection",
 				error: "Can't logout",
-				code: '35',
+				code: "35",
 			});
 		}
 	},
