@@ -1,98 +1,62 @@
-import React, { useEffect, useContext } from 'react';
-import { StyleSheet, View, FlatList, Text } from 'react-native';
-import { CardEmployee } from './CardEmployee';
-import { AuthContext } from '../../context/AuthContext';
-import { SearchBar, Tooltip } from 'react-native-elements';
-import { searchInJson, sortJson } from '../../function';
-import { screen } from '../../styles/';
-import DropDownPicker from 'react-native-dropdown-picker';
-import color from '../../constants/color';
-import { getEmployeeApi } from '../../requestApi/';
+import React, { useEffect, useContext, useMemo } from "react";
+import { StyleSheet, View, FlatList, Text } from "react-native";
+import { CardEmployee } from "./CardEmployee";
+import { Icon, SearchBar, Tooltip } from "react-native-elements";
+import { searchInJson, sortJson } from "../../function";
+import { screen } from "../../styles/";
+import DropDownPicker from "react-native-dropdown-picker";
+import color from "../../constants/color";
+import { getEmployeeApi } from "../../requestApi/";
 
-export const ListEmployees = (refresh) => {
-	const { token } = useContext(AuthContext);
-	const [employees, setEmployees] = React.useState([]);
-	const [loading, setLoading] = React.useState(true);
-	const [search, setSearch] = React.useState();
-	const [employeesSearch, setEmployeesSearch] = React.useState(employees);
-	const [employeesSort, setEmployeesSort] = React.useState('A-Z');
-	const [heightDropdown, setHeightDropdown] = React.useState(40);
+export const ListEmployees = ({ employees, loading, onRefresh }) => {
+	const [search, setSearch] = React.useState("");
 
-	const displayEmployees = async () => {
-		setLoading(true);
-		getEmployeeApi(token, true).then((result) => {
-			setEmployees(result);
-		});
-	};
-
-	useEffect(() => {
-		displayEmployees();
-	}, []);
-
-	useEffect(() => {
-		let filtre = searchInJson(
-			employees,
-			['firstName', 'lastName', 'mail', 'tel_nb'],
-			search,
-		);
-		setEmployeesSearch(sortJson(filtre, 'firstName', employeesSort));
-	}, [search, employeesSort, employees]);
-
-	useEffect(() => {
-		setLoading(false);
-	}, [employees]);
-
-	useEffect(() => {
-		displayEmployees();
-	}, [refresh]);
+	const employeesSearch = useMemo(() => {
+		return searchInJson(employees, ["firstName", "lastName", "mail", "tel_nb"], search);
+	}, [search, employees]);
 
 	return (
-		<View style={{ gap: 20 }}>
-			<View>
-				<SearchBar
-					placeholder="Nom, prénom, numéro de téléphone, email"
-					onChangeText={setSearch}
-					value={search}
-					inputContainerStyle={screen.searchBarInputContainerStyle}
-					containerStyle={screen.searchBarContainerStyle}
-				/>
-			</View>
-			<View style={{ alignSelf: 'center' }}>
-				<DropDownPicker
-					onChangeItem={(item) => setEmployeesSort(item.value)}
-					items={[
-						{ value: 'A-Z', label: 'A-Z' },
-						{ value: 'Z-A', label: 'Z-A' },
-					]}
-					value={employeesSort}
-					placeholder="Trier"
-					// containerStyle={{ height: 40, width: 120 }}
-					style={{ backgroundColor: color.COLORS.DEFAULT }}
-					dropDownStyle={{ backgroundColor: color.COLORS.DEFAULT }}
-					onOpen={() => {
-						setHeightDropdown(120);
-					}}
-					onClose={() => setHeightDropdown(40)}
-				/>
-			</View>
+		<>
+			<SearchBar
+				round
+				lightTheme
+				placeholder="Rechercher par nom, prénom, numéro de téléphone, email"
+				onChangeText={setSearch}
+				value={search}
+				clearIcon={
+					<Icon
+						name="times"
+						size={20}
+						color="grey"
+						onPress={() => setSearch("")}
+						type="font-awesome-5"
+					/>
+				}
+				inputContainerStyle={screen.searchBarInputContainerStyle}
+				containerStyle={screen.searchBarContainerStyle}
+			/>
+
 			<FlatList
 				data={employeesSearch}
+				ListEmptyComponent={() =>
+					loading ? null : (
+						<View
+							style={{
+								flex: 1,
+								justifyContent: "center",
+								alignItems: "center",
+							}}
+						>
+							<Text style={screen.info}>Aucun résultat</Text>
+						</View>
+					)
+				}
 				refreshing={loading}
-				contentContainerStyle={{ gap: 20 }}
-				onRefresh={() => displayEmployees()}
-				renderItem={({ item }) => (
-					<CardEmployee item={item} refreshEmployee={displayEmployees} />
-				)}
+				contentContainerStyle={{ flexGrow: 1, padding: 0, gap: 20, paddingVertical: 20 }}
+				onRefresh={onRefresh}
+				renderItem={({ item }) => <CardEmployee item={item} refreshEmployee={onRefresh} />}
 				keyExtractor={(item) => item._id}
 			/>
-		</View>
+		</>
 	);
 };
-
-const styles = StyleSheet.create({
-	tooltip: {
-		width: 150,
-		height: 70,
-		backgroundColor: '#999999',
-	},
-});
