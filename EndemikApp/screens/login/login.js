@@ -1,24 +1,20 @@
-import React, { useEffect, useContext, useState } from 'react';
-import { Text, View, Image, StatusBar, ImageBackground } from 'react-native';
-import color from '../../constants/color';
-import { login as loginStyle } from '../../styles/';
-import { AuthContext } from '../../context/AuthContext';
-import { Button, Input, Icon, Overlay } from 'react-native-elements';
-import { Formik } from 'formik';
-import * as Yup from 'yup';
-import {
-	FontAwesome5,
-	Ionicons,
-	MaterialCommunityIcons,
-} from '@expo/vector-icons';
+import React, { useEffect, useContext, useState } from "react";
+import { Text, View, Image, StatusBar, ImageBackground } from "react-native";
+import color from "../../constants/color";
+import { login as loginStyle } from "../../styles/";
+import { AuthContext } from "../../context/AuthContext";
+import { Button, Input, Icon, Overlay } from "react-native-elements";
+import { Formik } from "formik";
+import * as Yup from "yup";
+import { FontAwesome5, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 
 const SignupSchema = Yup.object().shape({
-	email: Yup.string().email().required('Champ obligatoire'),
-	password: Yup.string().required('Champ obligatoire'),
+	email: Yup.string().email().required("Champ obligatoire"),
+	password: Yup.string().required("Champ obligatoire"),
 });
 
 const ForgotPasswordSchema = Yup.object().shape({
-	email: Yup.string().email().required('Champ obligatoire'),
+	email: Yup.string().email().required("Champ obligatoire"),
 });
 
 export const Login = ({ navigation }) => {
@@ -35,19 +31,19 @@ export const Login = ({ navigation }) => {
 		if (!loading) {
 			setLoading(true);
 			var requestOptions = {
-				method: 'GET',
-				redirect: 'follow',
+				method: "GET",
+				redirect: "follow",
 			};
 
 			fetch(
 				`http://${process.env.EXPO_PUBLIC_API_HOST}/api/employees/forgotPassword/${email}`,
-				requestOptions,
+				requestOptions
 			)
 				.then((response) => response.text())
 				.then((result) => {
 					setResultForgotPassword(result);
 				})
-				.catch((error) => console.log('error', error));
+				.catch((error) => console.log("error", error));
 		}
 	};
 
@@ -64,28 +60,27 @@ export const Login = ({ navigation }) => {
 		<View style={loginStyle.container}>
 			<StatusBar animated={true} backgroundColor={color.COLORS.PRIMARY} />
 			<ImageBackground
-				source={require('../../assets/background-login.png')}
+				source={require("../../assets/background-login.png")}
 				style={loginStyle.image}
 				resizeMode="cover"
 			>
 				<View
 					style={{
-						alignItems: 'center',
+						alignItems: "center",
 						paddingVertical: 50,
 					}}
 				>
 					<Image
 						style={{ width: 300, height: 100, margin: 0 }}
-						source={require('../../assets/logo-endemik.png')}
+						source={require("../../assets/logo-endemik.png")}
 					></Image>
 				</View>
 				<Text style={loginStyle.title}>Connexion</Text>
 				<View style={loginStyle.card}>
 					<Formik
 						initialValues={{
-							// email: 'duygu.sonmez@hotmail.fr',
-							email: 'nicolas.strady@hotmail.fr',
-							password: 'Password123!',
+							email: "",
+							password: "",
 						}}
 						validationSchema={SignupSchema}
 						onSubmit={(values) => {
@@ -95,12 +90,10 @@ export const Login = ({ navigation }) => {
 					>
 						{({ handleChange, handleBlur, handleSubmit, values, errors }) => (
 							<View>
-								{error && (
-									<Text style={loginStyle.error}>Identifiants incorrects</Text>
-								)}
+								{error && <Text style={loginStyle.error}>Identifiants incorrects</Text>}
 								<Input
-									onChangeText={handleChange('email')}
-									onBlur={handleBlur('email')}
+									onChangeText={handleChange("email")}
+									onBlur={handleBlur("email")}
 									value={values.email}
 									errorMessage={errors.email}
 									placeholder="Email"
@@ -114,24 +107,19 @@ export const Login = ({ navigation }) => {
 									}
 								/>
 								<Input
-									onChangeText={handleChange('password')}
-									onBlur={handleBlur('password')}
+									onChangeText={handleChange("password")}
+									onBlur={handleBlur("password")}
 									value={values.password}
 									errorMessage={errors.password}
 									placeholder="Mot de passe"
 									autoCapitalize="none"
 									secureTextEntry={!showPassword}
 									leftIcon={
-										<Icon
-											name="lock-outline"
-											size={22}
-											color={color.COLORS.GREY}
-											type="ionicons"
-										/>
+										<Icon name="lock-outline" size={22} color={color.COLORS.GREY} type="ionicons" />
 									}
 									rightIcon={
 										<Icon
-											name={showPassword ? 'eye' : 'eye-slash'}
+											name={showPassword ? "eye" : "eye-slash"}
 											size={20}
 											color={color.COLORS.GREY}
 											onPress={displayPassword}
@@ -146,10 +134,10 @@ export const Login = ({ navigation }) => {
 								<Button
 									onPress={handleSubmit}
 									title="Se connecter"
-									style={{ alignSelf: 'center' }}
-									buttonStyle={loading ? '' : loginStyle.button}
+									style={{ alignSelf: "center" }}
+									buttonStyle={loading ? "" : loginStyle.button}
 									loading={loading ? true : false}
-									type={loading ? 'clear' : 'solid'}
+									type={loading ? "clear" : "solid"}
 								/>
 							</View>
 						)}
@@ -161,14 +149,11 @@ export const Login = ({ navigation }) => {
 					onBackdropPress={toggleOverlay}
 					overlayStyle={loginStyle.overlay}
 				>
-					<Text style={loginStyle.h1}>
-						Demande de réinitialisation de mot de passe
-					</Text>
+					<Text style={loginStyle.h1}>Demande de réinitialisation de mot de passe</Text>
 
 					<Formik
 						initialValues={{
-							// email: "duygu.sonmez@hotmail.fr",
-							email: 'nicolas.strady@hotmail.fr',
+							email: "",
 						}}
 						validationSchema={ForgotPasswordSchema}
 						onSubmit={(values) => {
@@ -178,12 +163,10 @@ export const Login = ({ navigation }) => {
 					>
 						{({ handleChange, handleBlur, handleSubmit, values, errors }) => (
 							<View>
-								{error && (
-									<Text style={loginStyle.error}>Identifiant incorrecte</Text>
-								)}
+								{error && <Text style={loginStyle.error}>Identifiant incorrecte</Text>}
 								<Input
-									onChangeText={handleChange('email')}
-									onBlur={handleBlur('email')}
+									onChangeText={handleChange("email")}
+									onBlur={handleBlur("email")}
 									value={values.email}
 									errorMessage={errors.email}
 									placeholder="Email"
@@ -198,9 +181,9 @@ export const Login = ({ navigation }) => {
 								/>
 								<View
 									style={{
-										flexDirection: 'row',
-										width: '100%',
-										justifyContent: 'space-around',
+										flexDirection: "row",
+										width: "100%",
+										justifyContent: "space-around",
 									}}
 								>
 									<Button
@@ -211,9 +194,9 @@ export const Login = ({ navigation }) => {
 									<Button
 										onPress={handleSubmit}
 										title="Valider"
-										buttonStyle={loading ? '' : loginStyle.button}
+										buttonStyle={loading ? "" : loginStyle.button}
 										loading={loading ? true : false}
-										type={loading ? 'clear' : 'solid'}
+										type={loading ? "clear" : "solid"}
 									/>
 								</View>
 							</View>

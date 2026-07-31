@@ -1,13 +1,13 @@
-import React, { useContext } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { Avatar, Icon, Overlay } from 'react-native-elements';
-import color from '../../constants/color';
-import { Pressable } from 'react-native';
-import { screen } from '../../styles/';
-import { ValideRefuseService } from './ValideRefuseService';
-import { EditService } from './EditService';
-import { getEmployeeApi } from '../../requestApi/';
-import { AuthContext } from '../../context/AuthContext';
+import React, { useContext } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { Avatar, Icon, Overlay } from "react-native-elements";
+import color from "../../constants/color";
+import { Pressable } from "react-native";
+import { screen } from "../../styles/";
+import { ValideRefuseService } from "./ValideRefuseService";
+import { EditService } from "./EditService";
+import { getEmployeeApi } from "../../requestApi/";
+import { AuthContext } from "../../context/AuthContext";
 
 export const CardService = ({ item, refreshService }) => {
 	const { token } = useContext(AuthContext);
@@ -40,13 +40,14 @@ export const CardService = ({ item, refreshService }) => {
 	};
 
 	return (
-		<View>
-			<View style={styles.cardTop}>
-				<Text style={styles.service}>{item.name}</Text>
-				<Text>Manageur : </Text>
-				<View
-					style={{ flexDirection: 'row', alignItems: 'center', margin: 10 }}
-				>
+		<View style={styles.container}>
+			<View style={styles.card}>
+				<View style={styles.cardTitle}>
+					<Text style={styles.service}>{item.name}</Text>
+					<Text>{item.site}</Text>
+				</View>
+				<Text>Responsable : </Text>
+				<View style={{ flexDirection: "row", alignItems: "center", gap: 20 }}>
 					<Avatar
 						rounded
 						source={{
@@ -55,23 +56,26 @@ export const CardService = ({ item, refreshService }) => {
 						size="medium"
 						title={item.id_manager.firstName[0] + item.id_manager.lastName[0]}
 					/>
-					<Text style={styles.firstName}>{item.id_manager.firstName}</Text>
-					<Text>{item.id_manager.lastName}</Text>
+					<View
+						style={{
+							flexDirection: "row",
+							flex: 1,
+							gap: 10,
+						}}
+					>
+						<Text style={{ textTransform: "capitalize" }}>{item.id_manager.firstName}</Text>
+						<Text style={{ textTransform: "uppercase", flex: 1 }}>{item.id_manager.lastName}</Text>
+					</View>
 				</View>
+				<Text>Nombre de collaborateurs : </Text>
 			</View>
-			<View style={styles.cardBot}>
-				<View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
-					<Pressable style={{ flex: 0.5 }} onPress={toggleOverlayEdit}>
-						<Icon name="edit" type="font-awesome-5" color={color.COLORS.GREY} />
-					</Pressable>
-					<Pressable style={{ flex: 0.5 }} onPress={toggleOverlayDelete}>
-						<Icon
-							name="trash"
-							type="font-awesome-5"
-							color={color.COLORS.GREY}
-						/>
-					</Pressable>
-				</View>
+			<View style={styles.cardButton}>
+				<Pressable style={{ flex: 0.5 }} onPress={toggleOverlayEdit}>
+					<Icon name="edit" type="font-awesome-5" color={color.COLORS.GREY} />
+				</Pressable>
+				<Pressable style={{ flex: 0.5 }} onPress={toggleOverlayDelete}>
+					<Icon name="trash" type="font-awesome-5" color={color.COLORS.GREY} />
+				</Pressable>
 			</View>
 
 			<Overlay
@@ -93,7 +97,7 @@ export const CardService = ({ item, refreshService }) => {
 			>
 				<ValideRefuseService
 					itemId={item._id}
-					text={'Voulez-vous supprimer ce service ?'}
+					text={"Voulez-vous supprimer ce service ?"}
 					toggleOverlay={toggleOverlayDelete}
 				/>
 			</Overlay>
@@ -102,37 +106,33 @@ export const CardService = ({ item, refreshService }) => {
 };
 
 const styles = StyleSheet.create({
-	cardTop: {
-		marginTop: 10,
-		marginHorizontal: 10,
-		backgroundColor: color.COLORS.LIGHTGREY,
-		padding: 10,
-
-		borderTopLeftRadius: 10,
-		borderTopRightRadius: 10,
+	container: {
+		backgroundColor: color.COLORS.DEFAULT,
+		borderRadius: 20,
 		borderColor: color.COLORS.GREY,
 		borderWidth: 1,
+		flex: 1,
 	},
-	cardBot: {
-		marginBottom: 10,
-		marginHorizontal: 10,
-		backgroundColor: color.COLORS.LIGHTGREY,
-		padding: 5,
-
-		borderBottomLeftRadius: 10,
-		borderBottomRightRadius: 10,
+	card: {
+		paddingVertical: 10,
+		paddingHorizontal: 18,
+		gap: 10,
+	},
+	cardButton: {
+		flexDirection: "row",
+		alignItems: "center",
+		flex: 1,
+		justifyContent: "space-between",
+		borderTopWidth: 1,
+		paddingVertical: 8,
 		borderColor: color.COLORS.GREY,
-		borderWidth: 1,
-		borderTopWidth: 0,
 	},
-	firstName: {
-		textTransform: 'capitalize',
-		marginRight: 5,
-		marginLeft: 20,
+	cardTitle: {
+		flexDirection: "row",
+		justifyContent: "space-between",
 	},
 	service: {
-		textTransform: 'uppercase',
-		textAlign: 'center',
-		fontWeight: 'bold',
+		textTransform: "uppercase",
+		fontWeight: "bold",
 	},
 });

@@ -1,85 +1,58 @@
-import React, { useEffect, useContext } from "react";
-import { Text, View, FlatList } from "react-native";
+import React, { useMemo } from "react";
+import { Text, View, FlatList, Platform } from "react-native";
 import { CardService } from "./CardService";
-import { AuthContext } from "../../context/AuthContext";
-import { SearchBar } from "react-native-elements";
-import color from "../../constants/color";
-import { searchInJson, sortJson } from "../../function";
+import { SearchBar, Icon } from "react-native-elements";
+import { searchInJson } from "../../function";
 import { screen } from "../../styles/";
-import DropDownPicker from "react-native-dropdown-picker";
-import { getServiceApi } from "../../requestApi/";
 
-export const ListServices = ({ refresh }) => {
-	const { token } = useContext(AuthContext);
-	const [services, setServices] = React.useState([]);
-	const [loading, setLoading] = React.useState(true);
-	const [search, setSearch] = React.useState();
-	const [servicesSearch, setServicesSearch] = React.useState(services);
-	const [servicesSort, setServicesSort] = React.useState("A-Z");
-	const [heightDropdown, setHeightDropdown] = React.useState(40);
+export const ListServices = ({ services, loading, onRefresh }) => {
+	const [search, setSearch] = React.useState("");
 
-	const displayServices = async () => {
-		setLoading(true);
-		getServiceApi(token, true).then((result) => {
-			setServices(result);
-		});
-	};
-
-	useEffect(() => {
-		displayServices();
-	}, []);
-
-	useEffect(() => {
-		let test = searchInJson(services, ["name", "id_manager.firstName"], search);
-		// setServicesSearch(sortJson(test, "name", servicesSort));
-	}, [search, servicesSort, services]);
-
-	useEffect(() => {
-		setLoading(false);
-	}, [services]);
-
-	useEffect(() => {
-		displayServices();
-	}, [refresh]);
+	const servicesSearch = useMemo(() => {
+		return searchInJson(services, ["name", "id_manager.firstName"], search);
+	}, [search, services]);
 
 	return (
 		<>
 			<SearchBar
-				placeholder="Rechercher"
+				round
+				lightTheme
+				placeholder="Rechercher un service"
 				onChangeText={setSearch}
 				value={search}
 				inputContainerStyle={screen.searchBarInputContainerStyle}
 				containerStyle={screen.searchBarContainerStyle}
+				clearIcon={
+					<Icon
+						name="times"
+						size={20}
+						color="grey"
+						onPress={() => setSearch("")}
+						type="font-awesome-5"
+					/>
+				}
 			/>
-
-			<View style={{ margin: 10, alignSelf: "center", height: heightDropdown }}>
-				<DropDownPicker
-					onChangeItem={(item) => setServicesSort(item.value)}
-					items={[
-						{ value: "A-Z", label: "A-Z" },
-						{ value: "Z-A", label: "Z-A" },
-					]}
-					value={servicesSort}
-					placeholder="Trier"
-					containerStyle={{ height: 40, width: 120 }}
-					style={{ backgroundColor: color.COLORS.DEFAULT }}
-					dropDownStyle={{ backgroundColor: color.COLORS.DEFAULT }}
-					onOpen={() => {
-						setHeightDropdown(120);
-					}}
-					onClose={() => setHeightDropdown(40)}
-				/>
-			</View>
 
 			<FlatList
 				data={servicesSearch}
-				ListEmptyComponent={() => <Text style={screen.h1}>Aucun résultat</Text>}
+				ListEmptyComponent={() =>
+					loading ? null : (
+						<View
+							style={{
+								flex: 1,
+								justifyContent: "center",
+								alignItems: "center",
+							}}
+						>
+							<Text style={screen.info}>Aucun résultat</Text>
+						</View>
+					)
+				}
 				refreshing={loading}
-				onRefresh={() => displayServices()}
-				renderItem={({ item }) => (
-					<CardService item={item} refreshService={displayServices} />
-				)}
+				onRefresh={onRefresh}
+				renderItem={({ item }) => <CardService item={item} refreshService={onRefresh} />}
 				keyExtractor={(item) => item._id}
+				contentContainerStyle={{ flexGrow: 1, padding: 0, gap: 20, paddingVertical: 20 }}
 			/>
 		</>
 	);

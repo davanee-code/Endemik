@@ -1,7 +1,8 @@
-import React, { useEffect, createContext, useCallback } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { jwtDecode } from 'jwt-decode';
-import { getEmployeeByIdApi } from '../requestApi';
+import React, { useEffect, createContext, useCallback } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { jwtDecode } from "jwt-decode";
+import { getEmployeeByIdApi } from "../requestApi";
+import { Alert } from "react-native";
 
 export const AuthContext = React.createContext();
 
@@ -9,21 +10,21 @@ export const AuthContextProvider = ({ children }) => {
 	const [state, dispatch] = React.useReducer(
 		(prevState, action) => {
 			switch (action.type) {
-				case 'RESTORE_TOKEN':
+				case "RESTORE_TOKEN":
 					return {
 						...prevState,
 						token: action.token,
 						user: action.user,
 						error: action.error,
 					};
-				case 'SIGN_IN':
+				case "SIGN_IN":
 					return {
 						...prevState,
 						token: action.token,
 						user: action.user,
 						error: action.error,
 					};
-				case 'SIGN_OUT':
+				case "SIGN_OUT":
 					return {
 						...prevState,
 						token: null,
@@ -36,91 +37,91 @@ export const AuthContextProvider = ({ children }) => {
 			token: null,
 			user: null,
 			error: null,
-		},
+		}
 	);
 
-	useEffect(() => {
-		checkIfTokenExist();
-	}, []);
+	// useEffect(() => {
+	// 	checkIfTokenExist();
+	// }, []);
 
-	const checkIfTokenExist = async () => {
-		let userToken;
-		try {
-			userToken = await AsyncStorage.getItem('token');
-			const userr = await AsyncStorage.getItem('user');
-			if (userToken !== null) {
-				const decoded = jwtDecode(userToken);
-				// var decoded = jwt_decode(userToken);
-				var user = await getEmployeeByIdApi(userToken, decoded._id, true);
+	// const checkIfTokenExist = async () => {
+	// 	let userToken;
+	// 	try {
+	// 		userToken = await AsyncStorage.getItem('token');
+	// 		const userr = await AsyncStorage.getItem('user');
+	// 		if (userToken !== null) {
+	// 			const decoded = jwtDecode(userToken);
+	// 			// var decoded = jwt_decode(userToken);
+	// 			var user = await getEmployeeByIdApi(userToken, decoded._id, true);
 
-				if (user) {
-					user = JSON.stringify(user);
-				} else {
-					user = await AsyncStorage.getItem('user');
-				}
+	// 			if (user) {
+	// 				user = JSON.stringify(user);
+	// 			} else {
+	// 				user = await AsyncStorage.getItem('user');
+	// 			}
 
-				dispatch({
-					type: 'RESTORE_TOKEN',
-					token: userToken,
-					user: user,
-					error: null,
-				});
-			} else {
-				console.log('pas token');
-			}
-		} catch (error) {
-			console.log(error);
-			await AsyncStorage.removeItem('token');
-			await AsyncStorage.removeItem('user');
-			dispatch({
-				type: 'RESTORE_TOKEN',
-				token: null,
-				user: null,
-				error: error,
-			});
-		}
-	};
+	// 			dispatch({
+	// 				type: 'RESTORE_TOKEN',
+	// 				token: userToken,
+	// 				user: user,
+	// 				error: null,
+	// 			});
+	// 		} else {
+	// 			console.log('pas token');
+	// 		}
+	// 	} catch (error) {
+	// 		console.log(error);
+	// 		await AsyncStorage.removeItem('token');
+	// 		await AsyncStorage.removeItem('user');
+	// 		dispatch({
+	// 			type: 'RESTORE_TOKEN',
+	// 			token: null,
+	// 			user: null,
+	// 			error: error,
+	// 		});
+	// 	}
+	// };
 
 	const signIn = async (data) => {
 		var myHeaders = new Headers();
-		myHeaders.append('Content-Type', 'application/json');
+		myHeaders.append("Content-Type", "application/json");
 
 		var raw = JSON.stringify({ email: data.email, password: data.password });
 		var requestOptions = {
-			method: 'POST',
+			method: "POST",
 			headers: myHeaders,
 			body: raw,
-			redirect: 'follow',
+			redirect: "follow",
 		};
 
 		try {
 			const resp = await fetch(
 				`http://${process.env.EXPO_PUBLIC_API_HOST}/api/auth`,
-				requestOptions,
+				requestOptions
 			);
 
 			const respJSON = await resp.json();
-
-			if (!resp.ok) {
-				alert(
-					'Connexion échouée, veuillez essayer plus tard ou contactez-nous',
+			console.log("respJSon", respJSON);
+			if (!resp.ok)
+				Alert.alert(
+					"Connexion échouée",
+					"Veuillez essayer plus tard ou contactez-nous à l'adresse support@endemik.fr"
 				);
-			}
 
 			const decoded = jwtDecode(respJSON.token);
 			let user = await getEmployeeByIdApi(respJSON.token, decoded._id, true);
-			await AsyncStorage.setItem('token', respJSON.token);
-			await AsyncStorage.setItem('user', JSON.stringify(user));
+			await AsyncStorage.setItem("token", respJSON.token);
+			await AsyncStorage.setItem("user", JSON.stringify(user));
 
 			dispatch({
-				type: 'SIGN_IN',
+				type: "SIGN_IN",
 				token: respJSON.token,
 				user: JSON.stringify(user),
 				error: null,
 			});
 		} catch (error) {
 			dispatch({
-				type: 'SIGN_IN',
+				type: "SIGN_IN",
 				token: null,
 				user: null,
 				error: error,
@@ -129,11 +130,11 @@ export const AuthContextProvider = ({ children }) => {
 	};
 
 	const signOut = async () => {
-		await AsyncStorage.setItem('token', '');
-		await AsyncStorage.setItem('user', '');
+		await AsyncStorage.setItem("token", "");
+		await AsyncStorage.setItem("user", "");
 
 		dispatch({
-			type: 'SIGN_OUT',
+			type: "SIGN_OUT",
 			error: null,
 		});
 	};
@@ -146,7 +147,7 @@ export const AuthContextProvider = ({ children }) => {
 				error: state.error,
 				signIn: signIn,
 				signOut: signOut,
-				checkIfTokenExist: checkIfTokenExist,
+				// checkIfTokenExist: checkIfTokenExist,
 			}}
 		>
 			{children}

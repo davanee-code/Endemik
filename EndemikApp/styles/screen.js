@@ -4,15 +4,19 @@ import { Dimensions } from "react-native";
 
 export const screen = StyleSheet.create({
 	h1: {
-		margin: 10,
 		fontWeight: "bold",
 		textAlign: "center",
-		fontSize: 17,
+		fontSize: 18,
+	},
+	info: {
+		fontWeight: "semibold",
+		textAlign: "center",
+		fontSize: 16,
+		fontStyle: "italic",
 	},
 	h2: {
-		margin: 10,
 		fontWeight: "bold",
-		fontSize: 17,
+		fontSize: 18,
 	},
 	button: {
 		alignSelf: "center",
@@ -35,16 +39,10 @@ export const screen = StyleSheet.create({
 		width: Dimensions.get("window").width - 70,
 	},
 	buttonSuccess: {
-		// margin: 20,
-		// width: 100,
-		// alignSelf: "center",
 		margin: 10,
 		backgroundColor: color.COLORS.BUTTONSUCCESS,
 	},
 	buttonDanger: {
-		// margin: 20,
-		// width: 100,
-		// alignSelf: "center",
 		margin: 10,
 		backgroundColor: color.COLORS.BUTTONDANGER,
 	},
@@ -55,13 +53,18 @@ export const screen = StyleSheet.create({
 		color: color.COLORS.SUCCESS,
 	},
 	searchBarInputContainerStyle: {
-		backgroundColor: color.COLORS.LIGHTGREY,
-		borderBottomWidth: 1,
+		backgroundColor: color.COLORS.DEFAULT,
+		borderTopWidth: 1,
+		borderLeftWidth: 1,
+		borderBottomWidth: 3,
+		borderRightWidth: 3,
+		borderColor: color.COLORS.PRIMARYLIGHT,
 	},
 	searchBarContainerStyle: {
 		backgroundColor: "transparent",
 		borderTopWidth: 0,
 		borderBottomWidth: 0,
+		padding: 0,
 	},
 	errorDropdown: {
 		fontSize: 12,
@@ -80,7 +83,5 @@ export const screen = StyleSheet.create({
 	input: {
 		fontSize: 14,
 		borderColor: color.COLORS.BLACK,
-		// height: 20,
-		// width: "100%",
 	},
 });
